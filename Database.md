@@ -20,11 +20,16 @@ Chain databases include the following tables:
 
 ### Validation
 To validate a chain database, we must confirm 3 things:
-1. The chain is complete. No EBlocks or Entries are missing nor added up to the most recently saved EBlock in the database.
-2. The chain is correct. All Entry and EBlock data is identical to what is stored on the Factom blockchain.
-3. The FAT state is correct. 
+1. The chain is complete. -- No EBlocks or Entries are missing, nor added, up to the last recorded EBlock in the database.
+2. The chain is correct. -- All Entry and EBlock data is identical to what is stored on the Factom blockchain.
+3. The FAT state is correct. -- All balances are correct up to the last recorded entry.
 
-All EBlocks and Entries, regardless of whether the Entry represents a valid FAT transaction for 
+We can validate completeness and correctness by validating every EBlock KeyMR and Entry Hash, and then confirming with `factomd` that it knows about our last recorded KeyMR. It is important to validate the order of Entries while recomputing the KeyMR for each EBlock. In doing so we cryptographically guarantee that the data is correct and complete. For this reason, all EBlocks and Entries, regardless of whether the Entry represents a valid FAT transaction, must be stored.
+
+To validate the FAT state, we have to reset the FAT state tables and re-validate each entry and apply each valid transaction to the state. If the resulting state differs from what was originally recorded, the database was corrupted in some way to begin with.
+
+#### Implementation
+The validation code can be found in [`db/validate.go`](https://github.com/Factom-Asset-Tokens/fatd/blob/develop/db/validate.go). The daemon uses sqlite3's Sessions feature to record a changeset while re-applying state. Since changesets only record the resulting change, and not any intermediary operations, it serves as a simple diff on the database. If the changeset is empty, then the database did not change after re-applying all entries, thus was not corrupted to begin with.
 
 ## Migration
 A proper migration management system for the database schema is still needed.
