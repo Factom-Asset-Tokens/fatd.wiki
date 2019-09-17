@@ -13,10 +13,18 @@ Chain databases include the following tables:
 - `eblocks` -- Raw data, key MR, and timestamp of all `factom.EBlocks`
 - `entries` -- Raw data, hash and timestamp of all `factom.Entries`
 - `metadata` -- Single row table with Chain metadata such as Issuer Identity
-- `nf_token_address_transactions` -- View relating `factom.NFTokens` with address_transactions
-- `nf_token_transactions` -- Relates `factom.NFTokens` with transactions
-- `nf_tokens` -- `factom.NFTokens`, their owner, and metadata
-- `nf_tokens_addresses` -- Relates `factom.NFTokens` and addresses that have ever owned them
+- `nf_token_address_transactions` -- [FAT-1] View relating `factom.NFTokens` with address_transactions
+- `nf_token_transactions` -- [FAT-1] Relates `factom.NFTokens` with transactions
+- `nf_tokens` -- [FAT-1] `factom.NFTokens`, their owner, and metadata
+- `nf_tokens_addresses` -- [FAT-1] Relates `factom.NFTokens` and addresses that have ever owned them
+
+### Validation
+To validate a chain database, we must confirm 3 things:
+1. The chain is complete. No EBlocks or Entries are missing nor added up to the most recently saved EBlock in the database.
+2. The chain is correct. All Entry and EBlock data is identical to what is stored on the Factom blockchain.
+3. The FAT state is correct. 
+
+All EBlocks and Entries, regardless of whether the Entry represents a valid FAT transaction for 
 
 ## Migration
 A proper migration management system for the database schema is still needed.
